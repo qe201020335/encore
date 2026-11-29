@@ -6,7 +6,7 @@ import { defaultModSourceResolutionSettings, modRepositoryRecordSchema, modSourc
 import { defaultReceiverPort, receiverBindHostSchema, receiverPortSchema } from '@/modules/receiver/address';
 import { customSharedFolderSchema } from '@/modules/shared-content/contract';
 import { localTargetId, targetIdSchema } from '@/modules/targets/contract';
-import { defaultLocale, localeSchema } from '@/renderer/i18n/config';
+import { defaultLocaleSetting, localeSettingSchema } from '@/renderer/i18n/config';
 
 export const defaultAccentColor = '#59b0f4';
 export const accentColorSchema = z
@@ -76,7 +76,7 @@ const linkHandlingSettingsSchema = z.object({
 export const appSettingsSchema = z.object({
    theme: themeSchema,
    accentColor: accentColorSchema,
-   locale: localeSchema,
+   locale: localeSettingSchema,
    selection: selectionSettingsSchema,
    receiver: receiverSettingsSchema,
    modRepositories: z.array(modRepositoryRecordSchema),
@@ -153,7 +153,7 @@ export function createDefaultAppSettings(): AppSettings {
    return {
       theme: 'system',
       accentColor: defaultAccentColor,
-      locale: defaultLocale,
+      locale: defaultLocaleSetting,
       selection: {
          targetId: localTargetId,
          installIds: {}

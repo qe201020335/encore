@@ -6,6 +6,11 @@ export type Locale = z.infer<typeof localeSchema>;
 export const defaultLocale: Locale = 'en';
 export const LOCALE_STORAGE_KEY = 'locale';
 
+export const systemLocale = 'system';
+export const localeSettingSchema = z.union([z.literal(systemLocale), localeSchema]);
+export type LocaleSetting = z.infer<typeof localeSettingSchema>;
+export const defaultLocaleSetting: LocaleSetting = systemLocale;
+
 export const localeNames = {
    en: 'English',
    'zh-CN': '简体中文'
@@ -14,6 +19,14 @@ export const localeNames = {
 export function parseLocale(value: string | null | undefined): Locale {
    if (!value) return defaultLocale;
    return resolveLocaleCandidate(value) ?? defaultLocale;
+}
+
+export function parseLocaleSetting(value: string): LocaleSetting {
+   return value === systemLocale ? systemLocale : parseLocale(value);
+}
+
+export function resolveLocaleSetting(setting: LocaleSetting): Locale {
+   return setting === systemLocale ? getBrowserLocale() : setting;
 }
 
 export function getBrowserLocale() {

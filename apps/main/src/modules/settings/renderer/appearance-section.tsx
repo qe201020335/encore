@@ -7,25 +7,26 @@ import { ToggleGroup, ToggleGroupItem } from '@/components/ui/toggle-group';
 
 import { themes } from '@/modules/settings/contract';
 import { SettingsRow, SettingsSection } from '@/modules/settings/renderer/settings-layout';
-import { localeNames, locales } from '@/renderer/i18n/config';
+import { localeNames, locales, systemLocale } from '@/renderer/i18n/config';
 import { useLocale } from '@/renderer/i18n/locale-provider';
 import { useTheme } from '@/renderer/theme/theme';
 
 export function LanguageRow({ disabled }: { disabled: boolean }) {
    const t = useTranslations('settings');
-   const { locale, setLocale } = useLocale();
+   const { setting, setLocale } = useLocale();
 
    return (
       <SettingsRow
          title={t('language.title')}
          htmlFor="settings-locale"
          control={
-            <Select value={locale} onValueChange={setLocale} disabled={disabled}>
+            <Select value={setting} onValueChange={setLocale} disabled={disabled}>
                <SelectTrigger id="settings-locale" size="sm" className="w-full sm:w-44">
                   <SelectValue />
                </SelectTrigger>
                <SelectContent>
                   <SelectGroup>
+                     <SelectItem value={systemLocale}>{t('language.system')}</SelectItem>
                      {locales.map((item) => (
                         <SelectItem key={item} value={item}>
                            {localeNames[item]}

@@ -1441,7 +1441,8 @@
          }
       },
       "language": {
-         "title": "语言"
+         "title": "语言",
+         "system": "跟随系统"
       },
       "theme": {
          "title": "主题",

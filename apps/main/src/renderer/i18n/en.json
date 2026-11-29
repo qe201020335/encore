@@ -1441,7 +1441,8 @@
          }
       },
       "language": {
-         "title": "Language"
+         "title": "Language",
+         "system": "System"
       },
       "theme": {
          "title": "Theme",

@@ -28,6 +28,18 @@ test('recovers usable fields without overwriting a damaged settings file', async
    expect(JSON.parse(await readFile(settingsPath, 'utf8'))).toEqual(damaged);
 });
 
+test('follows the system language until a language is picked', async () => {
+   const dataPath = await mkdtemp(join(tmpdir(), 'encore-settings-'));
+   onTestFinished(() => rm(dataPath, { recursive: true, force: true }));
+
+   const store = createSettingsStore({ dataPath, appVersion: '0.0.0', platform: 'linux', arch: 'x64' });
+   expect(await store.getSnapshot()).toMatchObject({ app: { locale: 'system' } });
+   expect(await store.updateAppSettings({ locale: 'zh-CN' })).toMatchObject({ ok: true, value: { app: { locale: 'zh-CN' } } });
+
+   const reopened = createSettingsStore({ dataPath, appVersion: '0.0.0', platform: 'linux', arch: 'x64' });
+   expect(await reopened.getSnapshot()).toMatchObject({ app: { locale: 'zh-CN' } });
+});
+
 test('keeps a copy of unparseable settings before saving over them', async () => {
    const dataPath = await mkdtemp(join(tmpdir(), 'encore-settings-'));
    onTestFinished(() => rm(dataPath, { recursive: true, force: true }));

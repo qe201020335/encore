@@ -4,7 +4,14 @@ import { Result } from 'better-result';
 import { IntlProvider } from 'use-intl';
 
 import { useSettings } from '@/modules/settings/renderer/use-settings';
-import { getBrowserLocale, LOCALE_STORAGE_KEY, parseLocale } from '@/renderer/i18n/config';
+import {
+   defaultLocaleSetting,
+   getBrowserLocale,
+   LOCALE_STORAGE_KEY,
+   parseLocale,
+   parseLocaleSetting,
+   resolveLocaleSetting
+} from '@/renderer/i18n/config';
 import { messagesByLocale } from '@/renderer/i18n/messages';
 import { readStorageValue, writeStorageValue } from '@/renderer/storage';
 
@@ -12,13 +19,17 @@ const systemTimeZone = Intl.DateTimeFormat().resolvedOptions().timeZone;
 
 export function useLocale() {
    const settings = useSettings();
-   const locale = settings.snapshot?.app.locale ?? parseLocale(Result.unwrapOr(readStorageValue(LOCALE_STORAGE_KEY), getBrowserLocale()));
+   const setting = settings.snapshot?.app.locale;
+   // Until settings load, reuse the locale resolved last session so the first paint doesn't flash another language.
+   const locale = setting ? resolveLocaleSetting(setting) : parseLocale(Result.unwrapOr(readStorageValue(LOCALE_STORAGE_KEY), getBrowserLocale()));
+   const current = setting ?? defaultLocaleSetting;
 
    return {
       locale,
+      setting: current,
       setLocale: (next: string) => {
-         const parsed = parseLocale(next);
-         if (parsed !== locale) void settings.updateApp({ locale: parsed });
+         const parsed = parseLocaleSetting(next);
+         if (parsed !== current) void settings.updateApp({ locale: parsed });
       }
    };
 }
